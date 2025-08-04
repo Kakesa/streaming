@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Lecture du live</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background-color: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 2rem;
+    }
+    video {
+      width: 80%;
+      max-width: 720px;
+      border: 3px solid #00c2ff;
+      border-radius: 12px;
+      box-shadow: 0 0 10px #00c2ff80;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎥 Live Streaming</h1>
+  <p>Si le flux ne s'affiche pas, vérifie que OBS ou FFmpeg stream bien sur <code>/live/mystream</code></p>
+
+  <video id="videoPlayer" controls autoplay></video>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script>
+    const video = document.getElementById('videoPlayer');
+    const streamURL = 'http://localhost:8000/live/mystream/index.m3u8';
+
+    if (Hls.isSupported()) {
+      const hls = new Hls();
+      hls.loadSource(streamURL);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, function () {
+        video.play();
+      });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      // Support natif HLS (Safari)
+      video.src = streamURL;
+      video.addEventListener('loadedmetadata', function () {
+        video.play();
+      });
+    } else {
+      alert("⚠️ Votre navigateur ne supporte pas la lecture HLS.");
+    }
+  </script>
+
+</body>
+</html>
